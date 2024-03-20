@@ -4,7 +4,7 @@
 
 *Encadrant: François Fleuret *
 
-*Participant du projet: Merahi Reda, Ben Salem Fehmi, Mustafa Al-Nuaimi *
+*Étudiants: Merahi Reda, Ben Salem Fehmi, Mustafa Al-Nuaimi *
 
 ## Consignes
 

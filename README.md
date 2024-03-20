@@ -4,7 +4,7 @@
 *Encadrant: François Fleuret *
 *Participant du projet: Merahi Reda, Ben Salem Fehmi, Mustafa Al-Nuaimi *
 
-#Consignes
+## Consignes
 La dimension des données est un paramètre important influant les performances
 de l’Apprentissage Statistique (Machine Learning). Le but de ce projet est
 de produire des démonstrateurs (par exemple avec Flask+Python) illustrant
@@ -16,12 +16,12 @@ Refs:
 • https://flask.palletsprojects.com/en/3.0.x/quickstart/#a-minimalapplication
 • https://arxiv.org/abs/cs/0703125
 • https://en.wikipedia.org/wiki/Curse_of_dimensionality
-#Description du projet
+## Description du projet
 Le projet devra:
 • creer des scripts Python pour des demonstrateurs (voir exemple ci dessous)
 • Intégrer ces demonstrateurs dans le site Flask http://learn-ml.unige.ch/
 • Le code devra être depose sur GitLab
-#Exemples de demonstrateurs:
+## Exemples de demonstrateurs:
 • Concentration des distances
 • Projection d un hypercube
 • Hypercube versus hypersphere

@@ -2,7 +2,7 @@
 
 *Personne responsable: Stephane Marchand-Maillet *
 *Encadrant: François Fleuret *
-*Participant du projet: Merahi Reda, Ben Salem Fehmi, Mustafa Al-Nuaimi
+*Participant du projet: Merahi Reda, Ben Salem Fehmi, Mustafa Al-Nuaimi *
 
 #Consignes
 La dimension des données est un paramètre important influant les performances

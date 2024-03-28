@@ -46,6 +46,20 @@ def generate_cube_coordinates(dimension):
 
     return coordinates
 
+# Retire les points étant dans le cercle inscrit, retoune la même liste sans ces points
+def remove_points_in_cercle(points_cube_project): 
+    indices_to_remove = []
+    for i in range(len(points_cube_project)):
+            # Calcul la distance entre le centre du cercle qui est (0,0) et le coin du cube 
+            distance = np.sqrt(points_cube_project[i][0]**2 + points_cube_project[i][1]**2) # (qui est simplement la norme2 du vecteur)
+            
+            # S'il est dans le cercle de rayon 1 on le retire
+            if distance <= 1:
+                indices_to_remove.append(i)
+                
+    return np.delete(points_cube_project, indices_to_remove, axis=0)
+
+
 
 def Generation(Dim,N):
 
@@ -54,6 +68,9 @@ def Generation(Dim,N):
 
     points_cube = np.array(generate_cube_coordinates(Dim))
     points_cube_project = np.array([project_on_plane(i, Vect) for i in points_cube])
+    
+    points_cube_project = remove_points_in_cercle(points_cube_project)
+    print(points_cube_project)
 
     Liste_points = np.array(points(Dim, N))
     points_project = np.array([project_on_plane(j, Vect) for j in Liste_points])

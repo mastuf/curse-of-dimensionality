@@ -31,8 +31,8 @@ def generate_cube_coordinates(dimension):
     coordinates = []
 
     # Initialiser les coordonnées avec les coins opposés du cube
-    min_coord = [-1] * dimension # !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!! ON PEUT REMPLACER CA PAR -1
-    max_coord = [1] * dimension # ET CA PAR 1
+    min_coord = -1
+    max_coord = 1
 
 
     # Générer les coordonnées du cube
@@ -40,15 +40,14 @@ def generate_cube_coordinates(dimension):
         coord = []
         for j in range(dimension):
             if (i >> j) & 1:
-                coord.append(max_coord[j])
+                coord.append(max_coord)
             else:
-                coord.append(min_coord[j])
+                coord.append(min_coord)
         coordinates.append(coord)
 
     return coordinates
 
 
-    #vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvEN TRAVAUXvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
 def outside_samples(Dim, num_samples, e1, e2):    
 
     if num_samples >= 2**Dim:
@@ -73,7 +72,6 @@ def outside_samples(Dim, num_samples, e1, e2):
 
         samples_corner.append(v)
     return np.array(samples_corner)
-    #^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^EN TRAVAUX^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 def Generation(Dim,N,num_samples): # Ajout du paramètre nombre d'échantillons que l'on veut
 
@@ -84,7 +82,6 @@ def Generation(Dim,N,num_samples): # Ajout du paramètre nombre d'échantillons 
     points_cube_project = np.array([project_on_plane(i, Vect) for i in points_cube])
     print("Coordonnées coins", points_cube_project) # test pour comparer avec outside_samples
 
-    #vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvEN TRAVAUXvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
 
     # En ne prenant cette fois ci que un certain nombre d'échantillons de coins 
 
@@ -94,7 +91,6 @@ def Generation(Dim,N,num_samples): # Ajout du paramètre nombre d'échantillons 
     
     points_cube_project=samples_points_cube_project
 
-    #^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^EN TRAVAUX^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
     Liste_points = np.array(points(Dim, N))
     points_project = np.array([project_on_plane(j, Vect) for j in Liste_points])

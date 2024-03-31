@@ -14,6 +14,7 @@ def gram_schmidt(A):
    e1 = A[1] - (np.dot(A[1],W))*W
    e1 = e1 / np.linalg.norm(e1)
    e2 = A[2] - (np.dot(A[2],W))*W
+   e2 = e2 - (np.dot(e2,e1))*e1
    e2 = e2 / np.linalg.norm(e2)
    return [W,e1,e2]
 
@@ -24,7 +25,7 @@ def project_on_plane(point, plan):
    return [y1, y2]
 
 # Fonction coordonée du cube de dim N
-def generate_cube_coordinates(dimension):
+def generate_cube_coordinates(dimension): # (Non utilisé)
     if dimension < 2:
         return "La dimension doit être d'au moins 2 pour former un cube."
 
@@ -73,21 +74,21 @@ def outside_samples(Dim, num_samples, e1, e2):
         samples_corner.append(v)
     return np.array(samples_corner)
 
-def Generation(Dim,N,num_samples): # Ajout du paramètre nombre d'échantillons que l'on veut
+def Generation(Dim,N,num_samples): # On entre en paramètre la dimension de l'hypercube, le nombre de points, et le nombre d'échantillons des coins à afficher
 
     # Cube et points
     Vect = gram_schmidt(points(Dim, Dim))
 
     points_cube = np.array(generate_cube_coordinates(Dim))
     points_cube_project = np.array([project_on_plane(i, Vect) for i in points_cube])
-    print("Coordonnées coins", points_cube_project) # test pour comparer avec outside_samples
+    
 
 
     # En ne prenant cette fois ci que un certain nombre d'échantillons de coins 
 
-    samples_points_cube = np.array(outside_samples(Dim, num_samples, Vect[1], Vect[2]))
+    samples_points_cube = np.array(outside_samples(Dim, num_samples, Vect[1], Vect[2])) # On utilise 
     samples_points_cube_project = np.array([project_on_plane(i, Vect) for i in samples_points_cube])
-    print("Echantillons",samples_points_cube_project) # test de outside_samples avec e1=Vect[1] et e2=Vect[2]
+
     
     points_cube_project=samples_points_cube_project
 

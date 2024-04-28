@@ -1,11 +1,7 @@
 pages:
   stage: deploy
   script:
-  - mkdir .public
-  - cp -r * .public
-  - mv .public public
+  - echo "The site will be deployed to $CI_PAGES_URL"
   artifacts:
     paths:
-    - public
-  only:
-  - main
+    - ./Web/Html/page-en.html

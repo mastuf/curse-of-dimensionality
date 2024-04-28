@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curse of Dimensionality</title>
+    <link rel="stylesheet" href="../Css/styles.css">
+    <link rel="stylesheet" id="themeStylesheet" href="../Css/light-theme.css"> <!-- thème clair par défaut -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.0/css/all.min.css">
+</head>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.3.5/jsxgraphcore.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.3.5/dist/jsxgraphcore.js"></script>
+<script src="https://d3js.org/d3.v6.min.js"></script>
+
+<body>
+
+    <section class="top-page">
+        <header class="header">
+            <nav class="nav">
+                <li><a href="#intro">Introduction</a></li>
+                <li><a href="#demo">Interactive Demo</a></li>
+                <li><a href="#res">Resources</a></li>
+            </nav>
+            <button id="themeSwitch">Switch Theme</button> <!-- Bouton pour basculer entre les thèmes -->
+            
+        </header>
+        <select id="langSelect"> <!-- Bouton language -->
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+        </select>
+        
+        <div class="landing-page">
+            <h1 class="big-title">Curse of Dimensionality</h1>
+            <a class="scroll-down" href="#end">Scroll <i class="fas fa-angle-down"></i></a>
+        </div>
+
+    </section>
+
+    <section class="intro" id="intro">
+        <h2 class="section-title">Introduction</h2>
+
+        <p class="text">
+            The "Curse of Dimensionality" is a complex phenomenon that affects the performance of machine learning and data mining algorithms when faced with high-dimensional datasets. This concept is essential for understanding the challenges faced by data scientists and machine learning engineers when working with large datasets.
+        </p>
+        <h3 class="text-title">What is Dimensionality ?</h3>
+        <p class="text">
+            The dimensionality of a dataset refers to the number of features or variables that compose it. For example, in a two-dimensional dataset, each data point is defined by two variables (or dimensions). As the number of dimensions increases, the space in which the data resides becomes vast and complex.
+        </p>
+        <h3 class="text-title">The Curse of Dimensionality</h3>
+        <p class="text">
+            The Curse of Dimensionality describes the negative phenomena that occur when the number of dimensions in a dataset becomes very high. These phenomena include increased data sparsity, increased distance between data points, and increased complexity of models needed to effectively process them.
+        </p>
+        <h3 class="text-title">Consequences and Challenges</h3>
+        <p class="text">
+            The Curse of Dimensionality presents several important consequences and challenges for practical applications in data science:
+        </p>
+        <p class="text-list">
+            It can lead to increased computation time required for model training.
+        </p>
+        <p class="text-list">
+            It may require much larger datasets to achieve reliable modeling performance.
+        </p>
+        <p class="text-list">
+            It can result in poor model generalization, due to overfitting or underfitting to the data.
+        </p>
+        <p class="text">
+            Understanding these challenges is crucial for developing effective solutions and data preprocessing techniques to overcome the Curse of Dimensionality and improve the performance of machine learning algorithms.
+        </p>
+
+
+    </section>
+
+    <section class="demo" id="demo">
+        <h2 class="section-title">Interactive Demo</h2>
+
+        <div class="text">
+            <p>
+                Below, you will find an interactive demonstration to visualize concepts related to the Curse of Dimensionality. Here's an explanation of how it works:
+            </p>
+        </div>
+        <div class="text">
+            <h3>1. Parameter Selection:</h3>
+            <ul>
+                <li>
+                    <strong>1. Number of dimensions:</strong> The number of dimensions of the hypercube is defined using the "Dimension" slider. Thus, the number of corners of the hypercube will be 2^dim corners. Note that, due to display issues, only a certain number of outer corners will be sampled, resulting in the number of samples being << 2^dim.
+                    See the mathematical explanation and algorithm principle section for more details.
+                </li>
+                <li>
+                    <strong>2. Number of samples:</strong> The number of samples in the display is also defined by entering it in the "Number of samples" bar, which determines the number of sample corners generated in the space between the circumscribed and inscribed circles (we will start by displaying the outermost corners). Note that the number of samples must be << 2^dim.
+                </li>
+                <li>
+                    <strong>3. Vector w:</strong> The vector w from which the projection plane by Gram-Schmidt will be constructed is selectable using the "w" dropdown menu.
+                    See the mathematical explanation and algorithm principle section for more details.
+                </li>
+            </ul>
+        </div>
+        <div class="text">
+            <h3>2. Point Generation:</h3>
+            <p class="text">
+                When you adjust the sliders to choose the desired parameters, points are generated randomly in the multidimensional hypercube based on the values selected with the "Number of points" slider. Once the projection onto the plane is done, you will notice that the points are located inside the circumscribed circle.
+                See the mathematical explanation and algorithm principle section for more details.
+            </p>
+        </div>
+        <div class="text">
+            <h3>3. Norm Histogram:</h3>
+            <p class="text">
+                A histogram is also generated to display the distribution of norms of the generated points. You can adjust the number of bars in the histogram using the "Number of bars" slider.
+            </p>
+        </div>
+
+        <p class="text">
+            ______________________________________________
+        </p>
+
+        <p>
+            <div id="controls">
+                <input type="file" id="data" />
+                <label for="dimension">Dimension:</label>
+                <input type="range" id="dimension" min="2" max="10" value="3" />
+                <label for="samples">Number of Samples:</label>
+                <input type="number" id="samples" value="50" /> 
+                <button id="refreshButton">Generate New Points</button>
+                <label for="bins">Number of Bins:</label>
+                <input type="range" id="bins" min="1" max="50" value="20" />
+            </div>
+            <div id="graphs-container">
+                <div id="graph1" class="jxgbox"></div>
+                <div id="graph2"></div>
+            </div>
+            <div id="info"></div>
+            <script src="Projection_hypercube.js"></script>
+        </p>
+    </section>
+
+    <section class="res" id="res">
+        <h2 class="section-title">Resources</h2>
+        <p></p>
+    </section>
+
+    <footer id="end">
+        <p class="copyright">&copy; 2024-Curse of Dimensionality</p>
+        <a href="" class="more">more</a>
+    </footer>
+
+
+    
+    
+    <script src="../JavaScript/Projection_hypercube.js"></script>
+    <script src="../JavaScript/Smooth_web_page.js"></script>
+
+</body>
+</html>
+

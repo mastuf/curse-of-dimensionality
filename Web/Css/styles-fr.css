@@ -102,7 +102,6 @@ nav.nav li {
 nav.nav li a{
     color: white;
     text-decoration: none;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 1); /* ombre des caractère (plus lisible) */
 }
 
 /* Corps */
@@ -113,7 +112,6 @@ nav.nav li a{
     font-weight: 100;
     position: relative;
     margin-left: 40px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 1);
 }
 
 .section-title::before{

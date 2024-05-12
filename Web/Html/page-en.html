@@ -117,63 +117,40 @@
         </p>
 
 
-
-        <head>
-            <meta charset="UTF-8">
-            <title>Hypercube Projecion Demonstration </title>
-            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.3.5/jsxgraph.css" />
-            <style>
-        
-                #controls {
-                    margin-top: 20px;
-                    margin-left: 20px; 
-                    background-color: #f1f1f1;
-                    padding: 20px;
-                }
-        
-                #graphs-container {
-                    display: flex; 
-                    gap: 20px; 
-                    padding-left: 20px; 
-                    margin-top: 20px; 
-                }
-        
-                .jxgbox {
-                    width: 1000px;
-                    height: 1000px; 
-                    border: 1px solid black;
-                }
-        
-            </style>
-        
-        </head>
         <body>
             <div id="controls">
                 <label for="dimension">Dimension:</label>
                 <input type="number" id="dimension" min="3" max="100" value="3" />
-                <label for="samples">Number of Samples:</label>
-                <input type="number" id="samples" value="50" /> 
-                <button id="refreshButton">Generate New Points</button>
+                <label for="samples">Number of samples:</label>
+                <input type="number" id="samples" value="50" />
+                <label for="NormalVector"><br><br>Choose vector W:</label>
+                <div id="NormalVectorCRTL">
+                    <label><input type="radio" name="NormalVector" value="random" checked> Random generation</label>
+                    <label><input type="radio" name="NormalVector" value="base"> Base vector (1,0,...0)</label>
+                    <label><input type="radio" name="NormalVector" value="manual"> Fill normal vector</label>
+                </div>
+                <label for="convexHull"><br>Convex hull:</label>
+                <div>
+                    <label><input type="radio" name="convexHull" value="yes"> Yes</label>
+                    <label><input type="radio" name="convexHull" value="no" checked> No</label>
+                </div>
+                <div id="NormalVectInputs" style="display: none;"></div>
+                
+                <button id="refreshButton">Generate new points</button>
                 <div id="loadingMessage" style="display: none; font-size: 24px;">Please wait...</div>
-                <div style="font-size: 15px;"><br> Note: If your number of dimensions is too high, it's possible that the generation may never complete due to the complexity of the algorithm. </div>
-                <!--
-                 <input type="file" id="dataUpload" />
-                <label for="bins">Number of Bins:</label>
-                <input type="number" id="bins" min="1" max="200" value="20" />
-                -->
-            </div>
-            <div id="graphs-container">
-                <div id="graph1" class="jxgbox"></div>
-            </div>
-            <div id="info"></div>
-            <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-            <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/9.5.0/math.min.js"></script>
-            <script >
-            document.addEventListener('DOMContentLoaded', function () {
-            
-                var currentD, currentN, currentPoints;
-            
+                <div style="font-size: 15px;"><br>Note: If your number of dimensions is too high, generation may never complete due to algorithm complexity.</div>
+            </div>            
+        <div id="graphs-container">
+            <div id="graph1" class="jxgbox"></div>
+            <div id="histogram"></div>
+        </div>
         
+        <div id="info"></div>
+        <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/9.5.0/math.min.js"></script>
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var currentD, currentN, currentPoints;
         
                 function points(Dim, NumberOfPoints) {
                     let L = [];
@@ -184,86 +161,193 @@
                         }
                         L.push(point);
                     }
-                      return L;
-                }
-            
-                
-                  
-                function signVector(v) {
-                  return math.map(v, val => math.sign(val));
+                    return L;
                 }
         
-                
-                
+                function jarvisMarch(samplesPointsCubeProject) {
+                    // Trouver le point le plus à gauche 
+                    function leftmostLowestPoint(points) {
+                        let leftmost = points[0];
+                        points.forEach(point => {
+                            if (point[0] < leftmost[0] || (point[0] === leftmost[0] && point[1] < leftmost[1])) {
+                                leftmost = point;
+                            }
+                        });
+                        return leftmost;
+                    }
+        
+                    // Déterminer l'orientation des points a, b, et c
+                    function orientation(a, b, c) {
+                        let val = (b[1] - a[1]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[1] - b[1]);
+                        if (val === 0) return 0; // Colinéaire
+                        return (val > 0) ? 1 : 2; // Sens horaire ou antihoraire
+                    }
+        
+                    let hull = []; // Enveloppe convexe
+                    let leftmost = leftmostLowestPoint(samplesPointsCubeProject); // Trouver le point de départ
+                    let p = leftmost;
+                    let q; // Point suivant dans l'enveloppe convexe
+        
+                    do {
+                        hull.push(p); // Ajouter le point courant à l'enveloppe convexe
+                        q = (p === samplesPointsCubeProject[0]) ? samplesPointsCubeProject[1] : samplesPointsCubeProject[0];
+                        // Trouver le point suivant sur l'enveloppe convexe
+                        for (let i = 0; i < samplesPointsCubeProject.length; i++) {
+                            if (samplesPointsCubeProject[i] === p) continue;
+                            let next = samplesPointsCubeProject[i];
+                            let turn = orientation(p, next, q);
+                            if (turn === 2 || (turn === 0 && distance(p, next) > distance(p, q))) {
+                                q = next;
+                            }
+                        }
+                        p = q;
+                    } while (p !== leftmost); // Répéter jusqu'à revenir au point de départ
+        
+                    // Ajouter le premier point à la fin pour fermer la boucle
+                    hull.push(hull[0]);
+        
+                    return hull;
+                }
+        
+                // Fonction pour calculer la distance entre deux points
+                function distance(p1, p2) {
+                    return Math.sqrt(Math.pow(p2[0] - p1[0], 2) + Math.pow(p2[1] - p1[1], 2));
+                }
+        
+        
+                function signVector(v) {
+                    return math.map(v, val => math.sign(val));
+                }
+        
                 function projectOnPlane(point, plan) {
                     let y1 = math.dot(point, plan[1]);
                     let y2 = math.dot(point, plan[2]);
-                      return [y1, y2];
-                }    
-                
-            
-                function gramSchmidt(A) {
-                    let W = math.multiply(1 / math.norm(A[0]), A[0]);
-                    let e1 = math.subtract(A[1], math.multiply(math.dot(A[1], W), W));
+                    return [y1, y2];
+                }
+        
+                function gramSchmidt(NormalVect, A) {
+                    let W = math.multiply(1 / math.norm(NormalVect), NormalVect);
+                    let e1 = math.subtract(A[0], math.multiply(math.dot(A[0], W), W));
                     e1 = math.multiply(1 / math.norm(e1), e1);
-                    let e2 = math.subtract(A[2], math.multiply(math.dot(A[2], W), W));
+                    let e2 = math.subtract(A[1], math.multiply(math.dot(A[1], W), W));
                     e2 = math.subtract(e2, math.multiply(math.dot(e2, e1), e1));
                     e2 = math.multiply(1 / math.norm(e2), e2);
-                      return [W, e1, e2];
-              }
-              
-              
-            
-            
+                    console.log("Vecteur normal W :", W);
+                    return [W, e1, e2];
+                }
+        
                 function outsideSamples(Dim, numSamples, e1, e2) {
-              
                     let samplesCorner = [];
                     for (let i = 0; i < numSamples; i++) {
-                      let alpha = Math.random() * 2 - 1; 
-                      let beta = Math.random() * 2 - 1;      
-                      let v = math.add(math.multiply(alpha, e1), math.multiply(beta, e2));      
-                      v = signVector(v.map(component => component / math.norm(v)));      
-                      samplesCorner.push(v);
-                  }      
-                        return samplesCorner;
-              }
-              
-              
-              
-                function scatter(Dim, preGeneratedPoints, numSamples) {
-                    let Vect = gramSchmidt(points(Dim, Dim));
-                     
-                    let samplesPointsCube = outsideSamples(Dim, numSamples, Vect[1], Vect[2]);
-                    let samplesPointsCubeProject = samplesPointsCube.map(point => projectOnPlane(point, Vect));
-                    
-                    let pointsProject = preGeneratedPoints.map(point => projectOnPlane(point, Vect));
-            
-                    var data = [
-                        {
-                            x: pointsProject.map(p => p[0]),
-                            y: pointsProject.map(p => p[1]),
-                            mode: 'markers',
-                            type: 'scatter',
-                            name: 'Points',
-                            marker: { size: 3, color:  'black' }
+                        let alpha = Math.random() * 2 - 1;
+                        let beta = Math.random() * 2 - 1;
+                        let v = math.add(math.multiply(alpha, e1), math.multiply(beta, e2));
+                        v = signVector(v.map(component => component / math.norm(v)));
+                        samplesCorner.push(v);
+                    }
+                    return samplesCorner;
+                }
+        
+                function updateInputs() {
+                    const vecteurNormal = document.getElementById('NormalVectInputs');
+                    vecteurNormal.innerHTML = '';
+                    if (document.querySelector('input[name="NormalVector"]:checked').value === 'manual') {
+                        const dim = parseInt(document.getElementById('dimension').value);
+                        for (let i = 0; i < dim; i++) {
+                            const input = document.createElement('input');
+                            input.type = 'number';
+                            input.id = 'vectorCoord' + i;
+                            input.placeholder = 'Coord ' + (i + 1);
+                            vecteurNormal.appendChild(input);
                         }
-                        
-                        ,
-                        {
-                            x: samplesPointsCubeProject.map(p => p[0]),
-                            y: samplesPointsCubeProject.map(p => p[1]),
-                            mode: 'markers',
-                            type: 'scatter',
-                            name: 'OutsidePoints',
-                            marker: { size: 6, color: 'red' }
+                        vecteurNormal.style.display = 'block';
+                    }
+                }
+        
+                function getVecteurNormal(dim) {
+                    const type = document.querySelector('input[name="NormalVector"]:checked').value;
+                    if (type === 'random') {
+                        return points(dim, 1)[0];
+                    } else if(type === "base"){
+                        let vecteur = [];
+                        for (let i = 0; i < dim; i++) {
+                            if (i === 0) {
+                                vecteur.push(1); // Première coordonnée égale à 1
+                            } else {
+                                vecteur.push(0); // Les autres coordonnées sont égales à 0
+                            }
                         }
-                        
-                    ];
-                    
+                        return vecteur;
+                    } 
+                    else {
+                        let vecteur = [];
+                        for (let i = 0; i < dim; i++) {
+                            vecteur.push(parseFloat(document.getElementById('vectorCoord' + i).value));
+                        }
+                        return vecteur;
+                    }
+                }
+        
+                function scatter(Dim, preGeneratedPoints, numSamples, convexHull) {
+                    const VectN = getVecteurNormal(Dim);
+                    let Plane = gramSchmidt(VectN, points(Dim, 2));
+                    let samplesPointsCube = outsideSamples(Dim, numSamples, Plane[1], Plane[2]);
+                    let samplesPointsCubeProject = samplesPointsCube.map(point => projectOnPlane(point, Plane));
+                    let FullPointsCubeProject = outsideSamples(Dim, numSamples, Plane[1], Plane[2]);
+                    let pointsProject = preGeneratedPoints.map(point => projectOnPlane(point, Plane));
+                    let convexHullPoints = [];
+                    if(convexHull === 'yes'){
+                                // Calcul de l'enveloppe convexe avec l'algo de jarvis si oui
+                                console.log("Début de l'exécution de jarvisMarch()");
+                                console.table(samplesPointsCubeProject);
+                                samplesPointsCubeProjectUnique = [...new Set(samplesPointsCubeProject.map(JSON.stringify))].map(JSON.parse); // On le transforme en ensemble de points unique sans doublons
+                                convexHullPoints = jarvisMarch(samplesPointsCubeProjectUnique);
+                                console.log("Fin de l'exécution de jarvisMarch()");
+                                console.log("convexHullPoints:")
+                                console.table(convexHullPoints);
+                            }
+                            console.log("samplesPointsCubeProject:")
+                            console.table(samplesPointsCubeProject);
+        
+        
+                            var data = [];
+                            // Plot les points
+                                data.push({
+                                    x: pointsProject.map(p => p[0]),
+                                    y: pointsProject.map(p => p[1]),
+                                    mode: 'markers',
+                                    type: 'scatter',
+                                    name: 'Points',
+                                    marker: { size: 3, color: 'black' }
+                                });
+        
+                            // Plot les coins exterieurs
+                            data.push({
+                                x: samplesPointsCubeProject.map(p => p[0]),
+                                y: samplesPointsCubeProject.map(p => p[1]),
+                                mode: 'markers',
+                                type: 'scatter',
+                                name: 'Coins extérieurs',
+                                marker: { size: 6, color: 'red' }
+                            });
+        
+                            // Ajouter la trace Enveloppe convexe si nécessaire
+                            if (convexHull === 'yes') {
+                                data.push({
+                                    x: convexHullPoints.map(p => p[0]),
+                                    y: convexHullPoints.map(p => p[1]),
+                                    mode: 'lines',
+                                    type: 'scatter',
+                                    name: 'Enveloppe convexe',
+                                    line: { color: 'pink', width: 2 }
+                                });
+                            }
+        
+        
+        
                     let layout = {
                         autosize: true,
-            
-                        title: 'Plot',
+                        title: 'Tracé',
                         xaxis: {
                             title: 'X',
                             scaleanchor: "y",
@@ -309,70 +393,64 @@
                             }
                         }
                     };
-                    
-                    
                     Plotly.react('graph1', data, layout);
-                    
                 }
-            
-            
-            
-            function InputValidation() {
-            
-                var numberOfSamples = parseInt(document.getElementById('samples').value);
-            
-                    
-                if (isNaN(numberOfSamples) || numberOfSamples <= 0) {
-                    alert('Please enter a valid number of samples.');
-                    return false;
+        
+        
+                function InputValidation() {
+                    var numberOfSamples = parseInt(document.getElementById('samples').value);
+                    if (isNaN(numberOfSamples) || numberOfSamples <= 0) {
+                        alert('Veuillez entrer un nombre valide d\'échantillons.');
+                        return false;
+                    }
+                    return true;
                 }
-            
-                return true;
-            }
-            
-            
-            
-            
-            function SetPoints() {
-                if (!InputValidation()) {
-                    return;
+        
+                function SetPoints() {
+                    if (!InputValidation()) {
+                        return;
+                    }
+                    currentD = parseInt(document.getElementById('dimension').value);
+                    currentN = parseInt(document.getElementById('samples').value);
+                    currentPoints = points(currentD, currentN);
                 }
-                currentD = parseInt(document.getElementById('dimension').value);
-                currentN = parseInt(document.getElementById('samples').value);
-                currentPoints = points(currentD, currentN); 
-            
-            
-            }
-            
-            
-            
-            function refresh() {
-                if (!InputValidation() || !currentPoints) {
-                    return;
+        
+                function refresh() {
+                    if (!InputValidation() || !currentPoints) {
+                        return;
+                    }
+                    // Afficher le message "Veuillez patienter"
+                    document.getElementById('loadingMessage').style.display = 'block';
+        
+                    // Générer l'hypercube
+                    setTimeout(function () {
+                        const convexHull = document.querySelector('input[name="convexHull"]:checked').value;
+                        scatter(currentD, currentPoints, currentD * currentD, convexHull);
+        
+                        // Masquer le message
+                        document.getElementById('loadingMessage').style.display = 'none';
+                    }, 100);
                 }
-                
-                // Afficher le message "Veuillez patienter"
-                document.getElementById('loadingMessage').style.display = 'block';
-
-                // Générer l'hypercube
-                setTimeout(function() {
-                    scatter(currentD, currentPoints, currentD*currentD);
-
-                    // Masquer le message
-                    document.getElementById('loadingMessage').style.display = 'none';
-                }, 100);
-            }
-            
-             
-            
-            
-            document.getElementById('dimension').addEventListener('input', SetPoints);
-            document.getElementById('samples').addEventListener('input', SetPoints);
-            document.getElementById('refreshButton').addEventListener('click', refresh);
-            
-            SetPoints()
-            });  
-            </script>
+        
+                document.querySelectorAll('input[name="NormalVector"]').forEach(input => {
+                    input.addEventListener('change', () => {
+                        updateInputs();
+                        SetPoints();
+                    });
+                });
+        
+                document.getElementById('dimension').addEventListener('input', function () {
+                    updateInputs();
+                    SetPoints();
+                });
+        
+                document.getElementById('samples').addEventListener('input', SetPoints);
+                document.getElementById('refreshButton').addEventListener('click', refresh);
+        
+                SetPoints();
+                updateInputs();
+            });
+        </script>
         </body>
         </html>
 
@@ -382,27 +460,6 @@
 
     <section class="res" id="res">
         <h2 class="section-title">Resources</h2>
-        <head>
-            <meta charset="UTF-8">
-            <title>Projection Hypercube</title>
-            <style>
-                h1 {
-                    font-size: 24px;
-                    font-weight: bold;
-                }
-                h2 {
-                    font-size: 20px;
-                    font-weight: bold;
-                    margin-top: 10px;
-                }
-                p {
-                    font-size: 16px;
-                    margin-top: 5px;
-                    margin-bottom: 10px;
-                }
-            </style>
-        </head>
-        <body>
             <h1 class="text">Projection Hypercube</h1>
         
             <h2 class="text">Random Points Generation</h2>
@@ -437,8 +494,12 @@
             <h2 class="text">Cube Corners</h2>
             <p class="text">
                 A corner of the hypercube is a vector \( \mathbf{a}_i = [\alpha_1, \ldots, \alpha_D] \) with \( \alpha_j \in [-1, 1] \)
-                we can project this corner onto \( z_i = (z_{i1} = \langle \mathbf{a}_i, \mathbf{e}_1 \rangle) \)
-                \( (z_{i2} = \langle \mathbf{a}_i, \mathbf{e}_2 \rangle) \)
+                we can project this corner onto 
+                <div id="vector-column">
+                    \[
+                    \mathbf{z_i} = \begin{bmatrix} z_{i1}=\langle a_i, e_1 \rangle \\ z_{i2}=\langle a_i, e_2 \rangle \end{bmatrix}
+                    \]
+                </div>
                 The number of corners of the \( D \)-dimensional hypercube will be \( 2^D \)
             </p>
         
@@ -451,15 +512,16 @@
         
             <h2 class="text">Projection Coordinates Statistics</h2>
             <p class="text">
-                We plotted an histogram for the <b>y<sub>i</sub><sub>1</sub></b> and <b>y<sub>i</sub><sub>2</sub></b> found in the "Plane Construction" section.
+                We plotted the histogram of <b>\( \bar{y}_{i1} \)</b> and <b>\( \bar{y}_{i2} \)</b>, found in the "construction of the plane" section.
             </p>
-            <p class="text">
-                The expected outcome is a Gaussian distribution where the mean <b>ȳ<sub>j</sub></b> increases with <b>D</b>, and the ratio <b><sup>Var(y<sub>j</sub>)</sup>/<sub>ȳ<sub>j</sub></sub></b> tends towards 0.
+            <P class="text">
+                The expected outcome is a Gaussian distribution where the mean \( \bar{y}_i \) increases with  \( D \) and the ratio <b>\( \frac{\text{Var}(y_i)}{\bar{y}_i} \)</b> tends towards 0.
             </p>
             
-        </body>
-        
-    </section>
+
+            
+        </section>
+
 
     <footer id="end">
         <p class="copyright">&copy; 2024-Curse of Dimensionality</p>

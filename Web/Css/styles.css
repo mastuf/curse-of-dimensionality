@@ -23,10 +23,11 @@ body {
     margin-top: 20px; 
 }
 
-.jxgbox, #graph2 {
-    width: 500px;
-    height: 500px; 
+.jxgbox {
+    width: 1000px;
+    height: 1000px; 
     border: 1px solid black;
+    border-radius: 10px;
 }
 
 /* tete de page */
@@ -44,8 +45,10 @@ section.top-page {
 }
 
 
-#themeSwitch { /* bouton switchTheme */
-    margin-left: 1000px;
+#themeSwitch {
+    position: absolute;
+    top: 10px; /* Distance par rapport au haut de la fenêtre */
+    right: 10px; /* Distance par rapport à la droite de la fenêtre */
     background-color: #007bff; /* Couleur de fond */
     color: #fff; /* Couleur du texte */
     border: none;
@@ -53,11 +56,13 @@ section.top-page {
     font-size: 16px; /* Taille de la police */
     border-radius: 5px; /* coins arrondis */
     cursor: pointer;
-    
 }
 
+
  #langSelect { /*bouton language */
-    margin-left: 1430px;
+    position: absolute;
+    top: 50px;
+    right: 10px;
     padding: 10px 33px;
     font-size: 16px;
     border-radius: 5px;

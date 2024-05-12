@@ -12,6 +12,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.3.5/jsxgraphcore.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.3.5/dist/jsxgraphcore.js"></script>
 <script src="https://d3js.org/d3.v6.min.js"></script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 
 <body>
 
@@ -151,6 +154,8 @@
                 <label for="samples">Number of Samples:</label>
                 <input type="number" id="samples" value="50" /> 
                 <button id="refreshButton">Generate New Points</button>
+                <div id="loadingMessage" style="display: none; font-size: 24px;">Please wait...</div>
+                <div style="font-size: 15px;"><br> Note: If your number of dimensions is too high, it's possible that the generation may never complete due to the complexity of the algorithm. </div>
                 <!--
                  <input type="file" id="dataUpload" />
                 <label for="bins">Number of Bins:</label>
@@ -345,9 +350,18 @@
                 if (!InputValidation() || !currentPoints) {
                     return;
                 }
-                scatter(currentD, currentPoints, currentD*currentD) ; 
+                
+                // Afficher le message "Veuillez patienter"
+                document.getElementById('loadingMessage').style.display = 'block';
+
+                // Générer l'hypercube
+                setTimeout(function() {
+                    scatter(currentD, currentPoints, currentD*currentD);
+
+                    // Masquer le message
+                    document.getElementById('loadingMessage').style.display = 'none';
+                }, 100);
             }
-            
             
              
             
@@ -368,7 +382,83 @@
 
     <section class="res" id="res">
         <h2 class="section-title">Resources</h2>
-        <p></p>
+        <head>
+            <meta charset="UTF-8">
+            <title>Projection Hypercube</title>
+            <style>
+                h1 {
+                    font-size: 24px;
+                    font-weight: bold;
+                }
+                h2 {
+                    font-size: 20px;
+                    font-weight: bold;
+                    margin-top: 10px;
+                }
+                p {
+                    font-size: 16px;
+                    margin-top: 5px;
+                    margin-bottom: 10px;
+                }
+            </style>
+        </head>
+        <body>
+            <h1 class="text">Projection Hypercube</h1>
+        
+            <h2 class="text">Random Points Generation</h2>
+            <p class="text">
+                We randomly sample \( N \) points \( x_i \) inside \( C \) :
+                \( x_i = 2 \times \text{rand}() - 1 \) (as \(\text{rand}() \in [0,1]\))
+                \( i = 1, \ldots, N \) \( j = 1, \ldots, D \) (for each dimension of \( C \) we have a random coordinate of point \( x_i \))
+            </p>
+        
+            <h2 class="text">Plane Construction</h2>
+            <p class="text">
+                We define the plane by its normal vector \( \mathbf{w} \) (by default randomly chosen: \( w_j = \text{rand()} \) with \( j = 1, \ldots, D \)).
+                Then we construct the projection plane using the Gram-Schmidt process (algorithm used in linear algebra to find an orthogonal base from a set of linearly independent vectors) :
+                <ul>
+                    <li>Normalization of \( \mathbf{w} \) : \( \mathbf{w} = \frac{\mathbf{w}}{\| \mathbf{w} \|} \)</li>
+                    <li>Initialization of vectors \( \mathbf{e}_1 \) and \( \mathbf{e}_2 \) : \( e_{1j} = \text{rand()} \) ; \( e_{2j} = \text{rand()} \) with \( j = 1, \ldots, D \)</li>
+                    <li>Gram-Schmidt :
+                        <ul>
+                            <li>\( \mathbf{e}_1 = \mathbf{e}_1 - \langle \mathbf{e}_1, \mathbf{w} \rangle \mathbf{w} \) &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp(for \( \mathbf{e}_1 \perp \mathbf{w} \))</li>
+                            <li>\( \mathbf{e}_1 = \frac{\mathbf{e}_1}{\| \mathbf{e}_1 \|} \)</li>
+                            <li>\( \mathbf{e}_2 = \mathbf{e}_2 - \langle \mathbf{e}_2, \mathbf{w} \rangle \mathbf{w} \) &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp(for \( \mathbf{e}_2 \perp \mathbf{w} \))</li>
+                            <li>\( \mathbf{e}_2 = \mathbf{e}_2 - \langle \mathbf{e}_2, \mathbf{e}_1 \rangle \mathbf{e}_1 \) &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp(for \( \mathbf{e}_2 \perp \mathbf{e}_1 \))</li>
+                            <li>\( \mathbf{e}_2 = \frac{\mathbf{e}_2}{\| \mathbf{e}_2 \|} \)</li>
+                        </ul>
+                    </li>
+                </ul>
+                Thus, we obtain the coordinates of each point \( \mathbf{y}_i \) projection of \( \mathbf{x}_i \) onto the plane (\( \mathbf{e}_1, \mathbf{e}_2 \)) :
+                \( y_{i1} = \langle \mathbf{x}_i, \mathbf{e}_1 \rangle \)
+                \( y_{i2} = \langle \mathbf{x}_i, \mathbf{e}_2 \rangle \)
+            </p>
+        
+            <h2 class="text">Cube Corners</h2>
+            <p class="text">
+                A corner of the hypercube is a vector \( \mathbf{a}_i = [\alpha_1, \ldots, \alpha_D] \) with \( \alpha_j \in [-1, 1] \)
+                we can project this corner onto \( z_i = (z_{i1} = \langle \mathbf{a}_i, \mathbf{e}_1 \rangle) \)
+                \( (z_{i2} = \langle \mathbf{a}_i, \mathbf{e}_2 \rangle) \)
+                The number of corners of the \( D \)-dimensional hypercube will be \( 2^D \)
+            </p>
+        
+            <h2 class="text">Inscribed and Circumscribed Spheres</h2>
+            <p class="text">
+                As by definition \( O \in (P) \), we can trace the projection of the inscribed sphere as the circle of radius 1, so the corners of the hypercube will be well outside this sphere.
+                Furthermore, we have that the norm of any corner \( \mathbf{a}_i \), \( \| \mathbf{a}_i \| = \sqrt{D} \)
+                so the projection of the circumscribed sphere will be the circle of radius \( \sqrt{D} \)
+            </p>
+        
+            <h2 class="text">Projection Coordinates Statistics</h2>
+            <p class="text">
+                We plotted an histogram for the <b>y<sub>i</sub><sub>1</sub></b> and <b>y<sub>i</sub><sub>2</sub></b> found in the "Plane Construction" section.
+            </p>
+            <p class="text">
+                The expected outcome is a Gaussian distribution where the mean <b>ȳ<sub>j</sub></b> increases with <b>D</b>, and the ratio <b><sup>Var(y<sub>j</sub>)</sup>/<sub>ȳ<sub>j</sub></sub></b> tends towards 0.
+            </p>
+            
+        </body>
+        
     </section>
 
     <footer id="end">
@@ -379,7 +469,6 @@
 
     
     
-    <script src="../JavaScript/Projection_hypercube.js"></script>
     <script src="../JavaScript/Smooth_web_page.js"></script>
 
 </body>

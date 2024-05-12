@@ -13,6 +13,9 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsxgraph/1.3.5/jsxgraphcore.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.3.5/dist/jsxgraphcore.js"></script>
 <script src="https://d3js.org/d3.v6.min.js"></script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
 
 <body>
 
@@ -109,7 +112,7 @@
         </p>
 
 
-        
+
         <head>
             <meta charset="UTF-8">
             <title>Hypercube Projecion Demonstration </title>
@@ -144,8 +147,10 @@
                 <label for="dimension">Dimension:</label>
                 <input type="number" id="dimension" min="3" max="100" value="3" />
                 <label for="samples">Number of Samples:</label>
-                <input type="number" id="samples" value="50" /> 
+                <input type="number" id="samples" value="50" />
                 <button id="refreshButton">Generate New Points</button>
+                <div id="loadingMessage" style="display: none; font-size: 24px;">Veuillez patienter...</div>
+                <div style="font-size: 15px;"><br> Remarque: Si votre nombre de dimensions est beaucoup trop élevée, il est possible que la génération n'aboutisse jamais dû à la complexité de l'algorithme. </div>
                 <!--
                  <input type="file" id="dataUpload" />
                 <label for="bins">Number of Bins:</label>
@@ -340,8 +345,19 @@
                 if (!InputValidation() || !currentPoints) {
                     return;
                 }
-                scatter(currentD, currentPoints, currentD*currentD) ; 
+                
+                // Afficher le message "Veuillez patienter"
+                document.getElementById('loadingMessage').style.display = 'block';
+
+                // Générer l'hypercube
+                setTimeout(function() {
+                    scatter(currentD, currentPoints, currentD*currentD);
+
+                    // Masquer le message
+                    document.getElementById('loadingMessage').style.display = 'none';
+                }, 100);
             }
+
             
             
              
@@ -363,7 +379,81 @@
 
     <section class="res" id="res">
         <h2 class="section-title">Ressources</h2>
-        <p></p>
+        <head>
+            <meta charset="UTF-8">
+            <title>Projection Hypercube</title>
+            <style>
+                h1 {
+                    font-size: 24px;
+                    font-weight: bold;
+                }
+                h2 {
+                    font-size: 20px;
+                    font-weight: bold;
+                    margin-top: 10px;
+                }
+                p {
+                    font-size: 16px;
+                    margin-top: 5px;
+                    margin-bottom: 10px;
+                }
+            </style>
+        </head>
+        <body>
+            <h1 class="text">Projection Hypercube</h1>
+        
+            <h2 class="text">Génération de points aléatoires</h2>
+            <p class="text">
+                On échantillonne aléatoirement \( N \) points \( x_i \) à l'intérieur de \( C \) :
+                \( x_i = 2 \times \text{rand}() - 1 \) (car \(\text{rand}() \in [0,1]\))
+                \( i = 1, \ldots, N \) \( j = 1, \ldots, D \) (pour chaque dimension de \( C \) on a une coordonnée aléatoire du point \( x_i \))
+            </p>
+        
+            <h2 class="text">Construction du plan</h2>
+            <p class="text">
+                On définit le plan par son vecteur normale \( \mathbf{w} \) (par défaut choisi aléatoirement: \( w_j = \text{rand()} \) avec \( j = 1, \ldots, D \)).
+                On construit ensuite le plan de projection par le processus de Gram-Schmidt (algorithme utilisé en algèbre linéaire pour trouver une base orthogonale à partir d’un ensemble de vecteurs linéairement indépendants) :
+                <ul>
+                    <li>Normalisation de \( \mathbf{w} \) : \( \mathbf{w} = \frac{\mathbf{w}}{\| \mathbf{w} \|} \)</li>
+                    <li>Initialisation des vecteurs \( \mathbf{e}_1 \) et \( \mathbf{e}_2 \) : \( e_{1j} = \text{rand()} \) ; \( e_{2j} = \text{rand()} \) avec \( j = 1, \ldots, D \)</li>
+                    <li>Gram-Schmidt :
+                        <ul>
+                            <li>\( \mathbf{e}_1 = \mathbf{e}_1 - \langle \mathbf{e}_1, \mathbf{w} \rangle \mathbf{w} \) &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp(pour que \( \mathbf{e}_1 \perp \mathbf{w} \))</li>
+                            <li>\( \mathbf{e}_1 = \frac{\mathbf{e}_1}{\| \mathbf{e}_1 \|} \)</li>
+                            <li>\( \mathbf{e}_2 = \mathbf{e}_2 - \langle \mathbf{e}_2, \mathbf{w} \rangle \mathbf{w} \) &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp(pour que \( \mathbf{e}_2 \perp \mathbf{w} \))</li>
+                            <li>\( \mathbf{e}_2 = \mathbf{e}_2 - \langle \mathbf{e}_2, \mathbf{e}_1 \rangle \mathbf{e}_1 \) &nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp(pour que \( \mathbf{e}_2 \perp \mathbf{e}_1 \))</li>
+                            <li>\( \mathbf{e}_2 = \frac{\mathbf{e}_2}{\| \mathbf{e}_2 \|} \)</li>
+                        </ul>
+                    </li>
+                </ul>
+                Ainsi, on obtient les coordonnées de chaque point \( \mathbf{y}_i \) projection de \( \mathbf{x}_i \) sur le plan (\( \mathbf{e}_1, \mathbf{e}_2 \)) :
+                \( y_{i1} = \langle \mathbf{x}_i, \mathbf{e}_1 \rangle \)
+                \( y_{i2} = \langle \mathbf{x}_i, \mathbf{e}_2 \rangle \)
+            </p>
+        
+            <h2 class="text">Coins du cube</h2>
+            <p class="text">
+                Un coin de l’hypercube est un vecteur \( \mathbf{a}_i = [\alpha_1, \ldots, \alpha_D] \) avec \( \alpha_j \in [-1, 1] \)
+                on peut projeter ce coin en \( z_i = (z_{i1} = \langle \mathbf{a}_i, \mathbf{e}_1 \rangle) \)
+                \( (z_{i2} = \langle \mathbf{a}_i, \mathbf{e}_2 \rangle) \)
+                Le nombre de coins de l’hypercube \( D \) dimensions sera de \( 2^D \)
+            </p>
+        
+            <h2 class="text">Sphères inscrite et circonscrite</h2>
+            <p class="text">
+                Comme par définition \( O \in (P) \), on peut tracer la projection de la sphère inscrite comme le cercle de rayon 1, ainsi les coins de l’hypercube seront bien en dehors de cette sphère.
+                De plus, on a que la norme de tout coin \( \mathbf{a}_i \), \( \| \mathbf{a}_i \| = \sqrt{D} \)
+                donc la projection de la sphère circonscrite sera le cercle de rayon \( \sqrt{D} \)
+            </p>
+        
+            <h2 class="text">Statistique des coordonnées de projection</h2>
+            <p class="text">
+                Nous avons tracé l'histogramme des <b>y<sub>i</sub><sub>1</sub></b> et <b>y<sub>i</sub><sub>2</sub></b>, trouvés à la section "construction du plan". 
+            </p>
+            <P class="text">
+                Le résultat attendu est une gaussienne dont la moyenne <b>ȳ<sub>j</sub></b> augmente avec <b>D</b> et le rapport <b><sup>Var(y<sub>j</sub>)</sup>/<sub>ȳ<sub>j</sub></sub></b> tend vers 0.
+            </p>
+        </body>
     </section>
 
     <footer id="end">
@@ -371,7 +461,7 @@
         <a href="" class="more">plus</a>
     </footer>
     
-    <script src="../JavaScript/Projection_hypercube.js"></script>
+
     <script src="../JavaScript/Smooth_web_page.js"></script>
 
 </body>

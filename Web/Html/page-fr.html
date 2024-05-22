@@ -84,12 +84,14 @@
                 <li>
                     <strong>1. Nombre de dimensions :</strong> Le nombre de dimensions de l’hypercube est défini à l'aide du curseur “Dimension”. Ainsi le nombre de coin de l’hypercube sera de 2^dim coins. Attention, pour des raisons de problèmes d’affichage, seuls un certain nombre de coins extérieurs seront échantillonnés, de cette façon nous aurons que le nombre d'échantillons << 2^dim. 
                     Voir la section Ressources pour plus de détails.
+                    Voir la section Ressources pour plus de détails.
                 </li>
                 <li>
                     <strong>2. Nombre d’échantillons :</strong> Le nombre d’échantillons dans l’affichage est également défini en l’écrivant dans la barre “Nombre d’échantillons”, ce qui détermine le nombre d’échantillons de coins générés dans l’espace situé entre le cercle circonscrit et inscrit (on commencera par afficher les coins les plus extérieurs). On notera que le nombre d’échantillons doit être << 2^dim
                 </li>
                 <li>
                     <strong>3. Vecteur w :</strong> Le vecteur w à partir duquel le plan de projection par Gram-Schmidt sera construit, est sélectionnable à l’aide du menu déroulant “w”.
+                    Voir la section Ressources pour plus de détails.
                     Voir la section Ressources pour plus de détails.
                 </li>
             </ul>
@@ -98,6 +100,7 @@
             <h3>2. Génération de points :</h3>
             <p class="text">
                 Lorsque vous ajustez les curseurs pour choisir les paramètres souhaités, les points sont générés de façon aléatoire dans l’hypercube multidimensionnel en fonction des valeurs sélectionnées avec le curseur “Nombre de points”. Une fois la projection sur le plan réalisé on remarquera que les points sont situés à l’intérieur du cercle circonscrit.
+                Voir la section Ressources pour plus de détails.
                 Voir la section Ressources pour plus de détails.
             </p>
         </div>
@@ -111,6 +114,8 @@
         <p class="text">
             ______________________________________________
         </p>
+
+
 
 
 
@@ -209,7 +214,7 @@
                     const W = math.multiply(1 / math.norm(NormalVect), NormalVect);
                     let e1 = math.subtract(A[0], math.multiply(math.dot(A[0], W), W));
                     e1 = math.multiply(1 / math.norm(e1), e1);
-                    let e2 = math.subtract(A[1], math.multiply(math.dot(A[1], W), W));
+                    let e2 = math.subtract(A[1], math.multiply(math.dot(A[1], W), W));  
                     e2 = math.subtract(e2, math.multiply(math.dot(e2, e1), e1));
                     e2 = math.multiply(1 / math.norm(e2), e2);
                     return [W, e1, e2];
@@ -516,12 +521,14 @@
             </p>
     </section>
        </body>
+       </body>
 
     <footer id="end">
         <p class="copyright">&copy; 2024-Malédiction de la Dimensionnalité</p>
         <a href="" class="more">plus</a>
     </footer>
     
+
 
     <script src="../JavaScript/Smooth_web_page.js"></script>
 

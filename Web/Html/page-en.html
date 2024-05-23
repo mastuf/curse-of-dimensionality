@@ -140,7 +140,8 @@
                 <button id="refreshButton">Generate new points</button>
                 <div id="loadingMessage" style="display: none; font-size: 24px;">Please wait...</div>
                 <div style="font-size: 15px;"><br>Note: If your number of dimensions is too high, generation may never complete due to algorithm complexity.</div>
-            </div>            
+            </div>
+        <div id="debug"> </div>        
         <div id="graphs-container">
             <div id="graph1" class="jxgbox"></div>
         </div>
@@ -193,6 +194,11 @@
         
                     return hull; // Ensemble de point determinant l'enveloppe convexe
                 }
+
+                function debug(message) {
+                    document.getElementById("debug").innerHTML = ("Debug: " + message +
+                "<br/>");
+                }
         
                 function distance(p1, p2) {
                     return Math.sqrt((p2[0] - p1[0]) ** 2 + (p2[1] - p1[1]) ** 2);
@@ -218,14 +224,48 @@
                     e2 = math.multiply(1 / math.norm(e2), e2);
                     return [W, e1, e2];
                 }
-        
+
+                function norm(vector) {
+                    return Math.sqrt(vector.reduce((sum, component) => sum + component * component, 0));
+                }
+
+                function addVectors(vector1, vector2) {
+                    let result = new Array(vector1.length);
+                    for (let i = 0; i < vector1.length; i++) {
+                        result[i] = vector1[i] + vector2[i];
+                    }
+                    return result;
+                }
+                
+                function multiplyVectorByScalar(vector, scalar) {
+                    let result = new Array(vector.length);
+                    for (let i = 0; i < vector.length; i++) {
+                        result[i] = vector[i] * scalar;
+                    }
+                    return result;
+                }
+
                 function outsideSamples(Dim, numSamples, e1, e2) {
-                    return Array.from({ length: numSamples }, () => {
+                    let samples = new Array(numSamples);
+                    
+                    for (let i = 0; i < numSamples; i++) { // O(numSamples)
                         const alpha = Math.random() * 2 - 1;
                         const beta = Math.random() * 2 - 1;
-                        const v = math.add(math.multiply(alpha, e1), math.multiply(beta, e2));
-                        return signVector(v.map(component => component / math.norm(v)));
-                    });
+
+                        const e1Alpha = multiplyVectorByScalar(e1, alpha); // O(Dim)
+                        const e2Beta = multiplyVectorByScalar(e2, beta); // O(Dim)
+                        const v = addVectors(e1Alpha, e2Beta); // O(Dim)
+                        
+                        const normV = norm(v); // O(Dim)
+                        let normalizedV = new Array(Dim);
+                        for (let j = 0; j < Dim; j++) { // O(Dim)
+                            normalizedV[j] = v[j] / normV;
+                        }
+                        
+                        samples[i] = signVector(normalizedV); // O(Dim)
+                    }
+
+                    return samples; //O(numSamples x Dim)
                 }
         
                 function updateInputs() {
@@ -346,11 +386,13 @@
                         template: 'plotly_dark',
                         legend: {
                             font: {
-                                size: 1 
+                                size: 20 
                             }
                         }
                     };
                     plotHistogram(samplesPointsCubeProject, pointsProject, preGeneratedPoints.length);
+                
+                    
                     Plotly.react('graph1', data, layout);
                 }
         

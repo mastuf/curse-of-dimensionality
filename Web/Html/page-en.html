@@ -14,6 +14,8 @@
 <script src="https://d3js.org/d3.v6.min.js"></script>
 <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
 <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+
 
 
 <body>
@@ -309,7 +311,6 @@
                         const uniqueSamples = [...new Set(samplesPointsCubeProject.map(JSON.stringify))].map(JSON.parse); // On le transforme en ensemble de points unique sans doublons
                         convexHullPoints = jarvisMarch(uniqueSamples);
                     }
-        
                     const data = [
                         {
                             // Plot les points
@@ -326,7 +327,7 @@
                             y: samplesPointsCubeProject.map(p => p[1]),
                             mode: 'markers',
                             type: 'scatter',
-                            name: 'Coins extérieurs',
+                            name: 'Outside corners',
                             marker: { size: 6, color: 'red' }
                         }
                     ];
@@ -337,7 +338,7 @@
                             y: convexHullPoints.map(p => p[1]),
                             mode: 'lines',
                             type: 'scatter',
-                            name: 'Enveloppe convexe',
+                            name: 'Convex hull',
                             line: { color: 'pink', width: 2 }
                         });
                     }
@@ -390,8 +391,10 @@
                             }
                         }
                     };
+                    
+                    
                     plotHistogram(samplesPointsCubeProject, pointsProject, preGeneratedPoints.length);
-                
+                    
                     
                     Plotly.react('graph1', data, layout);
                 }
@@ -401,7 +404,7 @@
                         {
                             x: pointsProject.map(point => Math.sqrt(point[0]**2 + point[1]**2)),
                             type: 'histogram',
-                            name: 'Coordonnée y',
+                            name: 'Points',
                             marker: {
                                 color: 'black'
                             },
@@ -410,7 +413,7 @@
                         {
                             x: samplesPointsCubeProject.map(point => Math.sqrt(point[0]**2 + point[1]**2)),
                             type: 'histogram',
-                            name: 'Coins',
+                            name: 'Corners',
                             marker: {
                                 color: 'red'
                             },
